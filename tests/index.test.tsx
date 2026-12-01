@@ -1578,4 +1578,80 @@ describe('Tour', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
   });
+
+  it('should inherit root scrollIntoViewOptions when step does not specify it', () => {
+    const scrollIntoView = jest.fn();
+    const spyDom = spyElementPrototypes(HTMLButtonElement, {
+      getBoundingClientRect: {
+        get: () => () => ({
+          x: 800,
+          y: 333,
+          left: 800,
+          top: 333,
+          width: 230,
+          height: 180,
+        }),
+      },
+      scrollIntoView: {
+        get: () => scrollIntoView,
+      },
+    });
+
+    try {
+      const Demo = ({
+        scrollIntoViewOptions,
+      }: {
+        scrollIntoViewOptions?: TourProps['scrollIntoViewOptions'];
+      }) => {
+        const btnRef1 = useRef<HTMLButtonElement>(null);
+        const btnRef2 = useRef<HTMLButtonElement>(null);
+        return (
+          <div>
+            <button ref={btnRef1}>btn1</button>
+            <button ref={btnRef2}>btn2</button>
+            <Tour
+              open
+              scrollIntoViewOptions={scrollIntoViewOptions}
+              steps={[
+                {
+                  title: 'Step 1',
+                  target: () => btnRef1.current,
+                },
+                {
+                  title: 'Step 2',
+                  target: () => btnRef2.current,
+                  scrollIntoViewOptions: { block: 'end', inline: 'end' },
+                },
+              ]}
+            />
+          </div>
+        );
+      };
+
+      const { unmount } = render(
+        <Demo scrollIntoViewOptions={{ block: 'start', inline: 'nearest' }} />,
+      );
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        block: 'start',
+        inline: 'nearest',
+      });
+
+      scrollIntoView.mockClear();
+      fireEvent.click(document.querySelector('.rc-tour-next-btn'));
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        block: 'end',
+        inline: 'end',
+      });
+      unmount();
+
+      scrollIntoView.mockClear();
+      const { unmount: unmountFalse } = render(
+        <Demo scrollIntoViewOptions={false} />,
+      );
+      expect(scrollIntoView).toHaveBeenCalledWith(false);
+      unmountFalse();
+    } finally {
+      spyDom.mockRestore();
+    }
+  });
 });

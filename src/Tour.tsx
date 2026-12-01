@@ -101,8 +101,7 @@ const Tour: React.FC<TourProps> = props => {
     arrow: stepArrow,
     className: stepClassName,
     mask: stepMask,
-    scrollIntoViewOptions:
-      stepScrollIntoViewOptions = defaultScrollIntoViewOptions,
+    scrollIntoViewOptions: stepScrollIntoViewOptions,
     closeIcon: stepCloseIcon,
     closable: stepClosable,
   } = steps[mergedCurrent] || {};
