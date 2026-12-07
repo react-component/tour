@@ -1683,6 +1683,50 @@ describe('Tour', () => {
       );
     });
 
+    it('labels the dialog when the title is the number 0', () => {
+      render(<FocusDemo steps={[{ title: 0, description: 'Description' }]} />);
+      openTour();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(document.getElementById(dialog.getAttribute('aria-labelledby'))).toHaveTextContent(
+        '0',
+      );
+    });
+
+    it('keeps the focus in the popup when a step without mask follows a masked one', () => {
+      render(
+        <FocusDemo
+          steps={[
+            { title: 'Step 1', description: 'Description' },
+            { title: 'Step 2', description: 'Description', mask: false },
+          ]}
+        />,
+      );
+      const opener = openTour();
+      const popup = document.querySelector('.rc-tour');
+      expect(popup.contains(document.activeElement)).toBeTruthy();
+
+      const next = document.querySelector<HTMLElement>('.rc-tour-next-btn');
+      next.focus();
+      fireEvent.click(next);
+      act(() => {
+        jest.runAllTimers();
+      });
+
+      expect(document.querySelector('.rc-tour')).toBeTruthy();
+      expect(document.activeElement).not.toBe(opener);
+      expect(document.querySelector('.rc-tour').contains(document.activeElement)).toBeTruthy();
+    });
+
+    it('moves the focus into the popup on first open with a delayed getPopupContainer', () => {
+      render(<FocusDemo getPopupContainer={(node?: HTMLElement) => node?.parentElement ?? document.body} />);
+      openTour();
+
+      const popup = document.querySelector('.rc-tour');
+      expect(popup).toBeTruthy();
+      expect(popup.contains(document.activeElement)).toBeTruthy();
+    });
+
     it('does not touch the focus when focusTrap is false', () => {
       render(<FocusDemo focusTrap={false} />);
       const opener = openTour();

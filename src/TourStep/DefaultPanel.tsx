@@ -33,7 +33,7 @@ export default function DefaultPanel(props: DefaultPanelProps) {
     <div
       className={clsx(`${prefixCls}-panel`, className)}
       role="dialog"
-      aria-labelledby={title ? titleId : undefined}
+      aria-labelledby={title || title === 0 ? titleId : undefined}
     >
       <div
         className={clsx(`${prefixCls}-section`, tourClassNames?.section)}
