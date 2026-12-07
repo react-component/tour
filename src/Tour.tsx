@@ -8,6 +8,7 @@ import {
   useControlledState,
   useEvent,
   useLayoutEffect,
+  useLockFocus,
 } from '@rc-component/util';
 import { useMemo } from 'react';
 import { useClosable } from './hooks/useClosable';
@@ -32,6 +33,17 @@ const defaultScrollIntoViewOptions: ScrollIntoViewOptions = {
 
 export type { TourProps };
 
+// Renders nothing: tells the Tour that the popup content is mounted (and then its DOM node exists)
+const MountNotifier: React.FC<{ onMount: (mounted: boolean) => void }> = ({
+  onMount,
+}) => {
+  React.useEffect(() => {
+    onMount(true);
+    return () => onMount(false);
+  }, [onMount]);
+  return null;
+};
+
 const Tour: React.FC<TourProps> = props => {
   const {
     prefixCls = 'rc-tour',
@@ -39,6 +51,7 @@ const Tour: React.FC<TourProps> = props => {
     defaultCurrent,
     current,
     keyboard = true,
+    focusTrap,
     onChange,
     onClose,
     onFinish,
@@ -207,6 +220,53 @@ const Tour: React.FC<TourProps> = props => {
     };
   }, [mergedOpen, keyboardHandler]);
 
+  // ========================== Focus ==========================
+  // Same behavior as a modal dialog (WCAG 2.4.3): focus moves into the popup when it opens,
+  // stays inside while it is open, and goes back to the previously focused element on close.
+  // Default: only trap the focus when the mask blocks the page, like a modal dialog
+  const mergedFocusTrap = focusTrap ?? !!mergedMask;
+  // The popup can mount after the first commit (e.g. `getPopupContainer` that needs the target),
+  // `useLockFocus` only retries once: wait until the popup content is mounted to enable the lock.
+  const [popupMounted, setPopupMounted] = React.useState(false);
+  useLockFocus(
+    mergedOpen && mergedFocusTrap && popupMounted,
+    () => triggerRef.current?.popupElement ?? null,
+  );
+
+  // Remember what had the focus before the tour (outside of the popup) to give it back on close.
+  // Layout effect: it runs before the lock moves the focus into the popup.
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (
+      mergedOpen &&
+      mergedFocusTrap &&
+      !triggerRef.current?.popupElement?.contains(active)
+    ) {
+      returnFocusRef.current = active;
+    }
+  }, [mergedOpen, mergedFocusTrap]);
+
+  // Must be declared after `useLockFocus`: effects clean up in order, so the lock is released
+  // before the focus is restored, otherwise the lock would pull it back into the popup.
+  // Only depends on `mergedOpen`: toggling the trap (e.g. next step without mask) must not move the focus.
+  React.useEffect(() => {
+    if (!mergedOpen) {
+      return;
+    }
+    return () => {
+      const lastActive = returnFocusRef.current;
+      returnFocusRef.current = null;
+      if (
+        lastActive &&
+        lastActive !== document.body &&
+        lastActive.isConnected
+      ) {
+        lastActive.focus({ preventScroll: true });
+      }
+    };
+  }, [mergedOpen]);
+
   // ========================= Render =========================
   // Skip if not init yet
   if (targetElement === undefined || !hasOpened) {
@@ -214,29 +274,32 @@ const Tour: React.FC<TourProps> = props => {
   }
 
   const getPopupElement = () => (
-    <TourStep
-      styles={styles}
-      classNames={tourClassNames}
-      arrow={mergedArrow}
-      key="content"
-      prefixCls={prefixCls}
-      total={steps.length}
-      renderPanel={renderPanel}
-      onPrev={() => {
-        onInternalChange(mergedCurrent - 1);
-      }}
-      onNext={() => {
-        onInternalChange(mergedCurrent + 1);
-      }}
-      onClose={handleClose}
-      current={mergedCurrent}
-      onFinish={() => {
-        handleClose();
-        onFinish?.();
-      }}
-      {...steps[mergedCurrent]}
-      closable={mergedClosable}
-    />
+    <>
+      <MountNotifier onMount={setPopupMounted} />
+      <TourStep
+        styles={styles}
+        classNames={tourClassNames}
+        arrow={mergedArrow}
+        key="content"
+        prefixCls={prefixCls}
+        total={steps.length}
+        renderPanel={renderPanel}
+        onPrev={() => {
+          onInternalChange(mergedCurrent - 1);
+        }}
+        onNext={() => {
+          onInternalChange(mergedCurrent + 1);
+        }}
+        onClose={handleClose}
+        current={mergedCurrent}
+        onFinish={() => {
+          handleClose();
+          onFinish?.();
+        }}
+        {...steps[mergedCurrent]}
+        closable={mergedClosable}
+      />
+    </>
   );
 
   const mergedShowMask =
