@@ -1578,4 +1578,120 @@ describe('Tour', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
   });
+
+  describe('focus management', () => {
+    // jsdom has no layout: without this, no element is considered visible, hence focusable
+    let offsetParentSpy: { mockRestore: VoidFunction };
+
+    beforeEach(() => {
+      offsetParentSpy = spyElementPrototypes(HTMLElement, {
+        offsetParent: {
+          get() {
+            return document.body;
+          },
+        },
+      });
+    });
+
+    afterEach(() => {
+      offsetParentSpy.mockRestore();
+    });
+
+    const FocusDemo = (props: Partial<TourProps>) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <button type="button" data-testid="opener" onClick={() => setOpen(true)}>
+            open
+          </button>
+          <button type="button" data-testid="outside">
+            outside
+          </button>
+          <Tour
+            open={open}
+            onClose={() => setOpen(false)}
+            steps={[{ title: 'Step', description: 'Description' }]}
+            {...props}
+          />
+        </div>
+      );
+    };
+
+    const openTour = () => {
+      const opener = screen.getByTestId('opener');
+      opener.focus();
+      fireEvent.click(opener);
+      act(() => {
+        jest.runAllTimers();
+      });
+      return opener;
+    };
+
+    it('moves focus into the popup when it opens', () => {
+      render(<FocusDemo />);
+      openTour();
+
+      const popup = document.querySelector('.rc-tour');
+      expect(popup).toBeTruthy();
+      expect(popup.contains(document.activeElement)).toBeTruthy();
+    });
+
+    it('keeps focus inside the popup while open', () => {
+      render(<FocusDemo />);
+      openTour();
+
+      // Tab from the last focusable element lands on the page behind the tour
+      screen.getByTestId('outside').focus();
+      expect(document.querySelector('.rc-tour').contains(document.activeElement)).toBeTruthy();
+    });
+
+    it('closes on Escape and gives the focus back to the previous element', () => {
+      render(<FocusDemo />);
+      const opener = openTour();
+      expect(document.activeElement).not.toBe(opener);
+
+      fireEvent.keyDown(window, { key: 'Escape' });
+      act(() => {
+        jest.runAllTimers();
+      });
+
+      expect(document.querySelector('.rc-tour')).toBeFalsy();
+      expect(document.activeElement).toBe(opener);
+
+      // The lock is released: the page is reachable again
+      screen.getByTestId('outside').focus();
+      expect(document.activeElement).toBe(screen.getByTestId('outside'));
+    });
+
+    it('does not trap the focus by default without mask', () => {
+      render(<FocusDemo mask={false} />);
+      const opener = openTour();
+
+      expect(document.activeElement).toBe(opener);
+      screen.getByTestId('outside').focus();
+      expect(document.activeElement).toBe(screen.getByTestId('outside'));
+    });
+
+    it('labels the default panel as a dialog by its title', () => {
+      render(<FocusDemo />);
+      openTour();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).toBeTruthy();
+      expect(document.getElementById(dialog.getAttribute('aria-labelledby'))).toHaveTextContent(
+        'Step',
+      );
+    });
+
+    it('does not touch the focus when focusTrap is false', () => {
+      render(<FocusDemo focusTrap={false} />);
+      const opener = openTour();
+
+      expect(document.querySelector('.rc-tour')).toBeTruthy();
+      expect(document.activeElement).toBe(opener);
+
+      screen.getByTestId('outside').focus();
+      expect(document.activeElement).toBe(screen.getByTestId('outside'));
+    });
+  });
 });

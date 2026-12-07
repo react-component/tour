@@ -100,7 +100,9 @@ exports[`Tour animated placeholder true 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -121,6 +123,7 @@ exports[`Tour animated placeholder true 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -253,7 +256,9 @@ exports[`Tour animated true 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -274,6 +279,7 @@ exports[`Tour animated true 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -545,7 +551,9 @@ exports[`Tour rootClassName 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -566,6 +574,7 @@ exports[`Tour rootClassName 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -661,7 +670,9 @@ exports[`Tour run in strict mode 1`] = `
       style="--arrow-x: 0px; --arrow-y: 0px; left: -1000vw; top: -1000vh; box-sizing: border-box; z-index: 1001;"
     >
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -682,6 +693,7 @@ exports[`Tour run in strict mode 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -829,7 +841,9 @@ exports[`Tour run in strict mode 2`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -850,6 +864,7 @@ exports[`Tour run in strict mode 2`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               更新
             </div>
@@ -947,7 +962,9 @@ exports[`Tour should keep current when controlled 1`] = `
       style="--arrow-x: 0px; --arrow-y: 0px; left: -1000vw; top: -1000vh; box-sizing: border-box; z-index: 1001;"
     >
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -968,6 +985,7 @@ exports[`Tour should keep current when controlled 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               step 2
             </div>
@@ -1065,7 +1083,9 @@ exports[`Tour should return step 1 when reopen 1`] = `
       style="--arrow-x: 0px; --arrow-y: 0px; left: -1000vw; top: -1000vh; box-sizing: border-box; z-index: 1001;"
     >
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -1086,6 +1106,7 @@ exports[`Tour should return step 1 when reopen 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               step 1
             </div>
@@ -1227,7 +1248,9 @@ exports[`Tour should update position when window resize 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -1248,6 +1271,7 @@ exports[`Tour should update position when window resize 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -1382,7 +1406,9 @@ exports[`Tour should update position when window scroll 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -1403,6 +1429,7 @@ exports[`Tour should update position when window scroll 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -1531,7 +1558,9 @@ exports[`Tour showArrow should show tooltip arrow default 1`] = `
       style="--arrow-x: 0px; --arrow-y: 0px; left: -1000vw; top: -1000vh; box-sizing: border-box; z-index: 1001;"
     >
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -1552,6 +1581,7 @@ exports[`Tour showArrow should show tooltip arrow default 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -1684,7 +1714,9 @@ exports[`Tour single 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -1705,6 +1737,7 @@ exports[`Tour single 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -1839,7 +1872,9 @@ exports[`Tour use custom builtinPlacements 1`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -1860,6 +1895,7 @@ exports[`Tour use custom builtinPlacements 1`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -1994,7 +2030,9 @@ exports[`Tour use custom builtinPlacements 2`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -2015,6 +2053,7 @@ exports[`Tour use custom builtinPlacements 2`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>
@@ -2160,7 +2199,9 @@ exports[`Tour use custom builtinPlacements 3`] = `
         style="position: absolute;"
       />
       <div
+        aria-labelledby="test-id"
         class="rc-tour-panel"
+        role="dialog"
       >
         <div
           class="rc-tour-section"
@@ -2181,6 +2222,7 @@ exports[`Tour use custom builtinPlacements 3`] = `
           >
             <div
               class="rc-tour-title"
+              id="test-id"
             >
               创建
             </div>

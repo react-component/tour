@@ -8,6 +8,7 @@ import {
   useControlledState,
   useEvent,
   useLayoutEffect,
+  useLockFocus,
 } from '@rc-component/util';
 import { useMemo } from 'react';
 import { useClosable } from './hooks/useClosable';
@@ -39,6 +40,7 @@ const Tour: React.FC<TourProps> = props => {
     defaultCurrent,
     current,
     keyboard = true,
+    focusTrap,
     onChange,
     onClose,
     onFinish,
@@ -206,6 +208,49 @@ const Tour: React.FC<TourProps> = props => {
       window.removeEventListener('keydown', keyboardHandler);
     };
   }, [mergedOpen, keyboardHandler]);
+
+  // ========================== Focus ==========================
+  // Same behavior as a modal dialog (WCAG 2.4.3): focus moves into the popup when it opens,
+  // stays inside while it is open, and goes back to the previously focused element on close.
+  // Default: only trap the focus when the mask blocks the page, like a modal dialog
+  const mergedFocusTrap = focusTrap ?? !!mergedMask;
+  useLockFocus(
+    mergedOpen && mergedFocusTrap,
+    () => triggerRef.current?.popupElement ?? null,
+  );
+
+  // Remember what had the focus before the tour (outside of the popup) to give it back on close.
+  // Layout effect: it runs before the lock moves the focus into the popup.
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (
+      mergedOpen &&
+      mergedFocusTrap &&
+      !triggerRef.current?.popupElement?.contains(active)
+    ) {
+      returnFocusRef.current = active;
+    }
+  }, [mergedOpen, mergedFocusTrap]);
+
+  // Must be declared after `useLockFocus`: effects clean up in order, so the lock is released
+  // before the focus is restored, otherwise the lock would pull it back into the popup.
+  React.useEffect(() => {
+    if (!mergedOpen || !mergedFocusTrap) {
+      return;
+    }
+    return () => {
+      const lastActive = returnFocusRef.current;
+      returnFocusRef.current = null;
+      if (
+        lastActive &&
+        lastActive !== document.body &&
+        lastActive.isConnected
+      ) {
+        lastActive.focus({ preventScroll: true });
+      }
+    };
+  }, [mergedOpen, mergedFocusTrap]);
 
   // ========================= Render =========================
   // Skip if not init yet
