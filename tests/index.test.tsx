@@ -617,13 +617,20 @@ describe('Tour', () => {
         </StrictMode>
       );
     };
-    const { baseElement } = render(<App />);
-    fireEvent.click(baseElement.querySelector('.btn1'));
-    expect(baseElement).toMatchSnapshot();
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(baseElement).toMatchSnapshot();
-    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
-    expect(spy).not.toHaveBeenCalled();
+    // JSDOM lacks pseudo-element styles used by scrollbar measurement.
+    const getStyle = window.getComputedStyle.bind(window);
+    const styleSpy = jest.spyOn(window, 'getComputedStyle').mockImplementation(element => getStyle(element));
+    try {
+      const { baseElement } = render(<App />);
+      fireEvent.click(baseElement.querySelector('.btn1'));
+      expect(baseElement).toMatchSnapshot();
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      expect(baseElement).toMatchSnapshot();
+      fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      styleSpy.mockRestore();
+    }
   });
 
   it('use custom builtinPlacements', async () => {
@@ -773,12 +780,12 @@ describe('Tour', () => {
       );
     };
     const { baseElement, unmount } = render(<Demo />);
-    expect(scrollIntoView).not.toBeCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
     fireEvent.click(baseElement.querySelector('.btn'));
     await act(() => {
       jest.runAllTimers();
     });
-    expect(scrollIntoView).toBeCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
     unmount();
     mockBtnRect({
       x: 0,
