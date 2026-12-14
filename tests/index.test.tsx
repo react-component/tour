@@ -773,12 +773,12 @@ describe('Tour', () => {
       );
     };
     const { baseElement, unmount } = render(<Demo />);
-    expect(scrollIntoView).not.toBeCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
     fireEvent.click(baseElement.querySelector('.btn'));
     await act(() => {
       jest.runAllTimers();
     });
-    expect(scrollIntoView).toBeCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
     unmount();
     mockBtnRect({
       x: 0,
