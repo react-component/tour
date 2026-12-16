@@ -1,7 +1,7 @@
 import * as React from 'react';
 import type { TourStepProps } from '../interface';
 import { clsx } from 'clsx';
-import { pickAttrs } from '@rc-component/util';
+import { pickAttrs, useId } from '@rc-component/util';
 
 export type DefaultPanelProps = Exclude<TourStepProps, 'closable'> & {
   closable: Exclude<TourStepProps['closable'], boolean>;
@@ -28,8 +28,13 @@ export default function DefaultPanel(props: DefaultPanelProps) {
     <span className={`${prefixCls}-close-x`}>&times;</span>
   );
   const mergedClosable = !!closable;
+  const titleId = useId();
   return (
-    <div className={clsx(`${prefixCls}-panel`, className)}>
+    <div
+      className={clsx(`${prefixCls}-panel`, className)}
+      role="dialog"
+      aria-labelledby={title || title === 0 ? titleId : undefined}
+    >
       <div
         className={clsx(`${prefixCls}-section`, tourClassNames?.section)}
         style={styles?.section}
@@ -51,6 +56,7 @@ export default function DefaultPanel(props: DefaultPanelProps) {
           style={styles?.header}
         >
           <div
+            id={titleId}
             className={clsx(`${prefixCls}-title`, tourClassNames?.title)}
             style={styles?.title}
           >
