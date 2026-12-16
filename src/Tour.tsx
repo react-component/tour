@@ -125,7 +125,7 @@ const Tour: React.FC<TourProps> = props => {
 
   const [posInfo, targetElement] = useTarget(
     target,
-    open,
+    mergedOpen,
     gap,
     mergedScrollIntoViewOptions,
     inlineMode,

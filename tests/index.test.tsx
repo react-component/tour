@@ -794,6 +794,32 @@ describe('Tour', () => {
       height: 0,
     });
   });
+  it.each([undefined, true])(
+    'scrolls the target while an uncontrolled tour is open (defaultOpen: %s)',
+    defaultOpen => {
+      render(<button>Target</button>);
+      const target = screen.getByRole('button', { name: 'Target' });
+      jest
+        .spyOn(target, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, 2000, 100, 30));
+      const scrollIntoView = jest.fn();
+      Object.defineProperty(target, 'scrollIntoView', { value: scrollIntoView });
+
+      const { baseElement } = render(
+        <Tour defaultOpen={defaultOpen} steps={[{ title: 'Step', target }]} />,
+      );
+      expect(scrollIntoView).toHaveBeenCalledWith({
+        block: 'center',
+        inline: 'center',
+      });
+
+      fireEvent.click(baseElement.querySelector('.rc-tour-close'));
+      scrollIntoView.mockClear();
+      fireEvent(window, new Event('resize'));
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    },
+  );
+
   it('support zIndex', () => {
     const App = ({ zIndex }: { zIndex?: number }) => (
       <Tour
