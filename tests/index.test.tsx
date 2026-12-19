@@ -1320,6 +1320,50 @@ describe('Tour', () => {
     expect(children).toBeTruthy();
   });
 
+  it('should follow a target when its scroll container moves', () => {
+    const scroller = document.createElement('div');
+    const target = document.createElement('div');
+    target.scrollIntoView = jest.fn();
+    scroller.appendChild(document.createElement('div')).appendChild(target);
+    document.body.appendChild(scroller);
+    const getRect = jest
+      .spyOn(target, 'getBoundingClientRect')
+      .mockImplementation(
+        () =>
+          new DOMRect(120 - scroller.scrollLeft, 140 - scroller.scrollTop, 50, 30),
+      );
+
+    const { baseElement, unmount } = render(
+      <Tour open gap={{ offset: 0 }} steps={[{ title: 'Step', target }]} />,
+    );
+
+    try {
+      const placeholder = baseElement.querySelector(
+        '.rc-tour-target-placeholder',
+      );
+      expect(placeholder).toHaveStyle({ left: '120px', top: '140px' });
+
+      getRect.mockClear();
+      fireEvent.scroll(baseElement.querySelector('.rc-tour-section'));
+      expect(getRect).not.toHaveBeenCalled();
+
+      scroller.scrollTop = 70;
+      scroller.scrollLeft = 20;
+      fireEvent.scroll(scroller, { bubbles: false });
+      expect(placeholder).toHaveStyle({ left: '100px', top: '70px' });
+      const hole = baseElement.querySelector('mask rect[fill="black"]');
+      expect(hole).toHaveAttribute('x', '100');
+      expect(hole).toHaveAttribute('y', '70');
+
+      scroller.scrollTop = 300;
+      fireEvent.scroll(scroller, { bubbles: false });
+      expect(target.scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      unmount();
+      scroller.remove();
+    }
+  });
+
   it('should update position when window scroll', async () => {
     mockBtnRect({
       x: 80,
