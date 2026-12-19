@@ -144,7 +144,7 @@ const Tour: React.FC<TourProps> = props => {
 
   useLayoutEffect(() => {
     triggerRef.current?.forceAlign();
-  }, [arrowPointAtCenter, mergedCurrent]);
+  }, [arrowPointAtCenter, mergedCurrent, posInfo?.left, posInfo?.top]);
 
   // ========================= Change =========================
   const onInternalChange = (nextCurrent: number) => {
