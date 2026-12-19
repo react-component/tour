@@ -43,10 +43,26 @@ export default function useTarget(
   // ========================= Align ==========================
   const [posInfo, setPosInfo] = useState<PosInfo>(null);
 
-  const updatePos = useEvent(() => {
+  const updatePos = useEvent((event?: Event) => {
     if (targetElement) {
-      // Exist target element. We should scroll and get target position
-      if (!inlineMode && !isInViewPort(targetElement) && open) {
+      const scroller = event?.target;
+      const elementScroll = scroller instanceof Element;
+      if (
+        elementScroll &&
+        (open === false ||
+          scroller === targetElement ||
+          !scroller.contains(targetElement))
+      ) {
+        return;
+      }
+
+      // Measuring an ancestor scroll must not scroll the target back into view.
+      if (
+        !elementScroll &&
+        !inlineMode &&
+        !isInViewPort(targetElement) &&
+        open
+      ) {
         targetElement.scrollIntoView(scrollIntoViewOptions);
       }
 
@@ -54,14 +70,15 @@ export default function useTarget(
         targetElement.getBoundingClientRect();
       const nextPosInfo: PosInfo = { left, top, width, height, radius: 0 };
 
-      // If `inlineMode` we need cut off parent offset
+      // Inline positions are relative to the containing block's padding edge.
       if (inlineMode) {
-        const parentRect =
-          placeholderRef.current?.parentElement?.getBoundingClientRect();
-
-        if (parentRect) {
-          nextPosInfo.left -= parentRect.left;
-          nextPosInfo.top -= parentRect.top;
+        const container = placeholderRef.current?.offsetParent;
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          nextPosInfo.left +=
+            container.scrollLeft - rect.left - container.clientLeft;
+          nextPosInfo.top +=
+            container.scrollTop - rect.top - container.clientTop;
         }
       }
 
@@ -84,12 +101,11 @@ export default function useTarget(
     updatePos();
     // update when window resize
     window.addEventListener('resize', updatePos);
-    // update when `document.body.style.overflow` is set to visible
-    // by default, it will be set to hidden
-    window.addEventListener('scroll', updatePos);
+    // Element scroll events do not bubble.
+    window.addEventListener('scroll', updatePos, true);
     return () => {
       window.removeEventListener('resize', updatePos);
-      window.removeEventListener('scroll', updatePos);
+      window.removeEventListener('scroll', updatePos, true);
     };
   }, [targetElement, open, updatePos]);
 
