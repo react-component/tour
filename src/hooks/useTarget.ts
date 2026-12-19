@@ -70,14 +70,15 @@ export default function useTarget(
         targetElement.getBoundingClientRect();
       const nextPosInfo: PosInfo = { left, top, width, height, radius: 0 };
 
-      // If `inlineMode` we need cut off parent offset
+      // Inline positions are relative to the containing block's padding edge.
       if (inlineMode) {
-        const parentRect =
-          placeholderRef.current?.parentElement?.getBoundingClientRect();
-
-        if (parentRect) {
-          nextPosInfo.left -= parentRect.left;
-          nextPosInfo.top -= parentRect.top;
+        const container = placeholderRef.current?.offsetParent;
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          nextPosInfo.left +=
+            container.scrollLeft - rect.left - container.clientLeft;
+          nextPosInfo.top +=
+            container.scrollTop - rect.top - container.clientTop;
         }
       }
 
