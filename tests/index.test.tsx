@@ -1364,6 +1364,57 @@ describe('Tour', () => {
     }
   });
 
+  it('keeps an inline highlight aligned across shared and nested scrolls', () => {
+    const scroller = document.body.appendChild(document.createElement('div'));
+    const inner = document.createElement('div');
+    const target = document.createElement('button');
+    jest
+      .spyOn(target, 'getBoundingClientRect')
+      .mockImplementation(
+        () =>
+          new DOMRect(
+            120 - scroller.scrollLeft,
+            140 - scroller.scrollTop - inner.scrollTop,
+            50,
+            30,
+          ),
+      );
+
+    const { unmount } = render(
+      <Tour
+        open
+        getPopupContainer={false}
+        gap={{ offset: 0 }}
+        steps={[{ title: 'Step', target }]}
+      />,
+      { container: scroller },
+    );
+
+    try {
+      scroller.appendChild(inner).appendChild(target);
+      const placeholder = scroller.querySelector('.rc-tour-target-placeholder');
+      // jsdom does not compute the containing block.
+      Object.defineProperty(placeholder, 'offsetParent', { value: scroller });
+      const hole = scroller.querySelector('mask rect[fill="black"]');
+      expect(placeholder).toHaveStyle({ left: '120px', top: '140px' });
+
+      scroller.scrollTop = 70;
+      scroller.scrollLeft = 20;
+      fireEvent.scroll(scroller, { bubbles: false });
+      expect(placeholder).toHaveStyle({ left: '120px', top: '140px' });
+      expect(hole).toHaveAttribute('x', '120');
+      expect(hole).toHaveAttribute('y', '140');
+
+      inner.scrollTop = 25;
+      fireEvent.scroll(inner, { bubbles: false });
+      expect(placeholder).toHaveStyle({ top: '115px' });
+      expect(hole).toHaveAttribute('y', '115');
+    } finally {
+      unmount();
+      scroller.remove();
+    }
+  });
+
   it('should update position when window scroll', async () => {
     mockBtnRect({
       x: 80,
