@@ -60,12 +60,17 @@ export default function useTarget(
           nextPosInfo.top -= parentRect.top;
         }
       } else if (maskElement) {
-        // The mask is `fixed` at (0, 0). It only leaves the viewport origin when
-        // an ancestor (e.g. with `transform`) is its containing block.
-        const maskRect = maskElement.getBoundingClientRect();
+        // `fixed` elements start at the viewport origin, unless an ancestor
+        // (e.g. with `transform`) is their containing block. The mask can be
+        // moved by custom styles, so take its own `left` and `top` out.
+        const maskStyle = window.getComputedStyle(maskElement);
 
-        nextPosInfo.left -= maskRect.left;
-        nextPosInfo.top -= maskRect.top;
+        if (maskStyle.position === 'fixed') {
+          const maskRect = maskElement.getBoundingClientRect();
+
+          nextPosInfo.left -= maskRect.left - (parseFloat(maskStyle.left) || 0);
+          nextPosInfo.top -= maskRect.top - (parseFloat(maskStyle.top) || 0);
+        }
       }
 
       setPosInfo(origin => {

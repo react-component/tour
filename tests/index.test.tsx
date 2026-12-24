@@ -1363,6 +1363,45 @@ describe('Tour', () => {
     divSpy.mockRestore();
   });
 
+  it('should not move the placeholder when `styles.mask` moves the mask', () => {
+    mockBtnRect({ x: 130, y: 90, width: 80, height: 30 });
+    const divSpy = spyElementPrototypes(HTMLDivElement, {
+      getBoundingClientRect(this: HTMLElement) {
+        return this.classList.contains('rc-tour-mask')
+          ? { left: 100, top: 50, width: 500, height: 400 }
+          : { left: 0, top: 0, width: 0, height: 0 };
+      },
+    });
+
+    const Demo = () => {
+      const containerRef = useRef<HTMLDivElement>(null);
+      const btnRef = useRef<HTMLButtonElement>(null);
+      return (
+        <div ref={containerRef}>
+          <button ref={btnRef}>target</button>
+          <Tour
+            open
+            gap={{ offset: 0 }}
+            styles={{ mask: { left: 100, top: 50 } }}
+            getPopupContainer={() => containerRef.current}
+            steps={[{ title: 'step', target: () => btnRef.current }]}
+          />
+        </div>
+      );
+    };
+
+    const { unmount } = render(<Demo />);
+
+    expect(document.querySelector('.rc-tour-target-placeholder')).toHaveStyle({
+      left: '130px',
+      top: '90px',
+      width: '80px',
+      height: '30px',
+    });
+    unmount();
+    divSpy.mockRestore();
+  });
+
   it('should update position when window scroll', async () => {
     mockBtnRect({
       x: 80,
