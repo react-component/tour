@@ -26,6 +26,7 @@ export interface MaskProps {
   styles?: Partial<Record<SemanticName, React.CSSProperties>>;
   getPopupContainer?: TourProps['getPopupContainer'];
   onEsc?: (info: { top: boolean; event: KeyboardEvent }) => void;
+  domRef?: React.Ref<HTMLDivElement>;
 }
 
 const Mask: React.FC<MaskProps> = props => {
@@ -44,6 +45,7 @@ const Mask: React.FC<MaskProps> = props => {
     classNames: tourClassNames,
     getPopupContainer,
     onEsc,
+    domRef,
   } = props;
 
   const id = useId();
@@ -68,6 +70,7 @@ const Mask: React.FC<MaskProps> = props => {
       onEsc={onEsc}
     >
       <div
+        ref={domRef}
         className={clsx(
           `${prefixCls}-mask`,
           rootClassName,
