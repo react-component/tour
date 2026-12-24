@@ -26,6 +26,7 @@ export default function useTarget(
   scrollIntoViewOptions?: boolean | ScrollIntoViewOptions,
   inlineMode?: boolean,
   placeholderRef?: React.RefObject<HTMLDivElement>,
+  maskElement?: HTMLElement | null,
 ): [PosInfo, HTMLElement] {
   // ========================= Target =========================
   // We trade `undefined` as not get target by function yet.
@@ -43,13 +44,8 @@ export default function useTarget(
   // ========================= Align ==========================
   const [posInfo, setPosInfo] = useState<PosInfo>(null);
 
-  const updatePos = useEvent(() => {
+  const measurePos = useEvent(() => {
     if (targetElement) {
-      // Exist target element. We should scroll and get target position
-      if (!inlineMode && !isInViewPort(targetElement) && open) {
-        targetElement.scrollIntoView(scrollIntoViewOptions);
-      }
-
       const { left, top, width, height } =
         targetElement.getBoundingClientRect();
       const nextPosInfo: PosInfo = { left, top, width, height, radius: 0 };
@@ -63,6 +59,18 @@ export default function useTarget(
           nextPosInfo.left -= parentRect.left;
           nextPosInfo.top -= parentRect.top;
         }
+      } else if (maskElement) {
+        // `fixed` elements start at the viewport origin, unless an ancestor
+        // (e.g. with `transform`) is their containing block. The mask can be
+        // moved by custom styles, so take its own `left` and `top` out.
+        const maskStyle = window.getComputedStyle(maskElement);
+
+        if (maskStyle.position === 'fixed') {
+          const maskRect = maskElement.getBoundingClientRect();
+
+          nextPosInfo.left -= maskRect.left - (parseFloat(maskStyle.left) || 0);
+          nextPosInfo.top -= maskRect.top - (parseFloat(maskStyle.top) || 0);
+        }
       }
 
       setPosInfo(origin => {
@@ -75,6 +83,15 @@ export default function useTarget(
       // Not exist target which means we just show in center
       setPosInfo(null);
     }
+  });
+
+  const updatePos = useEvent(() => {
+    // Exist target element. We should scroll and get target position
+    if (targetElement && !inlineMode && !isInViewPort(targetElement) && open) {
+      targetElement.scrollIntoView(scrollIntoViewOptions);
+    }
+
+    measurePos();
   });
 
   const getGapOffset = (index: number) =>
@@ -92,6 +109,11 @@ export default function useTarget(
       window.removeEventListener('scroll', updatePos);
     };
   }, [targetElement, open, updatePos]);
+
+  // The mask mounts after the first measure
+  useLayoutEffect(() => {
+    measurePos();
+  }, [maskElement, measurePos]);
 
   // ======================== PosInfo =========================
   const mergedPosInfo = useMemo(() => {

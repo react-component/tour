@@ -121,6 +121,10 @@ const Tour: React.FC<TourProps> = props => {
   // ====================== Align Target ======================
   const placeholderRef = React.useRef<HTMLDivElement>(null);
 
+  const [maskElement, setMaskElement] = React.useState<HTMLDivElement | null>(
+    null,
+  );
+
   const inlineMode = getPopupContainer === false;
 
   const [posInfo, targetElement] = useTarget(
@@ -130,6 +134,7 @@ const Tour: React.FC<TourProps> = props => {
     mergedScrollIntoViewOptions,
     inlineMode,
     placeholderRef,
+    maskElement,
   );
   const mergedPlacement = getPlacement(targetElement, placement, stepPlacement);
 
@@ -252,6 +257,7 @@ const Tour: React.FC<TourProps> = props => {
   return (
     <>
       <Mask
+        domRef={setMaskElement}
         getPopupContainer={getPopupContainer}
         styles={styles}
         classNames={tourClassNames}
