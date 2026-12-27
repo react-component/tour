@@ -60,6 +60,12 @@ export interface TourProps extends Pick<TriggerProps, 'onPopupAlign'> {
   steps?: TourStepInfo[];
   open?: boolean;
   keyboard?: boolean;
+  /**
+   * Keep the keyboard focus inside the popup while the tour is open, move it into the popup on
+   * open and give it back to the previously focused element on close.
+   * @default true when the step has a mask, false otherwise
+   */
+  focusTrap?: boolean;
   defaultOpen?: boolean;
   defaultCurrent?: number;
   current?: number;

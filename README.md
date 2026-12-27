@@ -81,6 +81,7 @@ Then open `http://localhost:8000`.
 | `defaultCurrent`        | number                                                       | 0              | Initial current step.                                |
 | `defaultOpen`           | boolean                                                      | -              | Initial open state.                                  |
 | `disabledInteraction`   | boolean                                                      | -              | Disable interaction with target area.                |
+| `focusTrap`             | boolean                                                      | true if masked | Move focus into the popup on open, keep it inside while open, restore it on close. |
 | `gap`                   | Gap                                                          | -              | Gap offset and radius around target.                 |
 | `getPopupContainer`     | TriggerProps['getPopupContainer'] \| false                   | -              | Popup container resolver. Use false for inline mode. |
 | `keyboard`              | boolean                                                      | true           | Enable Escape and arrow-key navigation.              |
