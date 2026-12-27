@@ -1419,6 +1419,47 @@ describe('Tour', () => {
   });
 
   describe('keyboard navigation', () => {
+    it('leaves cancelled shortcuts to the active step content', () => {
+      const onChange = jest.fn();
+      const onClose = jest.fn();
+      render(
+        <Tour
+          open
+          defaultCurrent={1}
+          onChange={onChange}
+          onClose={onClose}
+          steps={[
+            { title: 'first' },
+            {
+              title: 'second',
+              description: (
+                <button
+                  type="button"
+                  data-testid="local"
+                  onKeyDown={event => event.preventDefault()}
+                >
+                  Local controls
+                </button>
+              ),
+            },
+            { title: 'third' },
+          ]}
+        />,
+      );
+
+      const control = document.querySelector('[data-testid="local"]');
+      fireEvent.keyDown(control, { key: 'ArrowLeft' });
+      fireEvent.keyDown(control, { key: 'ArrowRight' });
+      fireEvent.keyDown(control, { key: 'Escape' });
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      expect(onChange).toHaveBeenCalledWith(2);
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledWith(2);
+    });
+
     it('should navigate steps with arrow keys', () => {
       const onChange = jest.fn();
       render(

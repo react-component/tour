@@ -168,7 +168,7 @@ const Tour: React.FC<TourProps> = props => {
   // ========================= Esc Close =========================
   // Use Portal's onEsc to handle Escape key with proper stacking logic
   const handleEscClose = useEvent(({ event }: { top: boolean; event: KeyboardEvent }) => {
-    if (keyboard && mergedClosable !== null) {
+    if (keyboard && mergedClosable !== null && !event.defaultPrevented) {
       event.preventDefault();
       handleClose();
     }
@@ -178,7 +178,7 @@ const Tour: React.FC<TourProps> = props => {
   // Support ArrowLeft/ArrowRight to navigate steps.
   const keyboardHandler = useEvent((e: KeyboardEvent) => {
     // Ignore keyboard events from input-like elements to avoid interfering when typing
-    if (KeyCode.isEditableTarget(e)) {
+    if (e.defaultPrevented || KeyCode.isEditableTarget(e)) {
       return;
     }
 
